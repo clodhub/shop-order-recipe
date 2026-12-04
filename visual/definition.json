@@ -1,0 +1,24 @@
+{
+  "id": "com.clodhub.shop-order",
+  "name": "Shop Ordering",
+  "kind": "application",
+  "revision": "0.1.0",
+  "status": "example",
+  "ports": [
+    {
+      "id": "records",
+      "name": "Records",
+      "direction": "in",
+      "type": "com.clodhub/records",
+      "required": true
+    },
+    {
+      "id": "money",
+      "name": "Money",
+      "direction": "in",
+      "type": "com.clodhub/money",
+      "required": true
+    }
+  ],
+  "settings": []
+}

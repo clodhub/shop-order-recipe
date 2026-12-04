@@ -1,0 +1,179 @@
+{
+  "format": 3,
+  "name": "pkg:clod/com.clodhub/shop-order-recipe",
+  "version": "0.1.0",
+  "title": "Shop Ordering",
+  "summary": "A local product catalogue, orders and collection slots with pay-on-collection totals and portable records. Unreviewed evaluation example.",
+  "category": "commerce",
+  "tags": [
+    "shop",
+    "orders",
+    "collection",
+    "catalogue"
+  ],
+  "targets": {
+    "client": [
+      "web"
+    ],
+    "server": [
+      "own-hardware"
+    ]
+  },
+  "components": [
+    {
+      "id": "records",
+      "class": {
+        "digest": "5fb144f48258b309c88ed423c3fb647e0ac89c3f4907b8e0249e49d407f1b5e6",
+        "name": "pkg:clod/com.clodhub/records-class",
+        "version": "1.1.0"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/memory-records",
+        "version": "0.2.0"
+      },
+      "configuration": {
+        "database": "shop-order"
+      },
+      "includedWhen": null
+    },
+    {
+      "id": "money",
+      "class": {
+        "digest": "e93d0269e6ac25867cb8dc9609c7691ebe27b91cc2bb37246bab8898c9fa2bd8",
+        "name": "pkg:clod/com.clodhub/money-class",
+        "version": "1.0.0"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/money",
+        "version": "0.2.0"
+      },
+      "configuration": {
+        "currency": "EUR"
+      },
+      "includedWhen": null
+    }
+  ],
+  "jobs": [],
+  "questions": [
+    {
+      "id": "shopName",
+      "question": "What is the shop called?",
+      "ask": "default",
+      "askAgent": "Use the default for evaluation; ask the owner before changing real shop content.",
+      "type": "text",
+      "default": "Example Collection Shop",
+      "effects": [
+        {
+          "sets": {
+            "application.shopName": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "currency",
+      "question": "Which currency does the shop use?",
+      "ask": "default",
+      "askAgent": "Use the default for evaluation; ask the owner before changing real shop content.",
+      "type": "text",
+      "default": "EUR",
+      "effects": [
+        {
+          "sets": {
+            "money.currency": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "question": "What should the local data file be called?",
+      "ask": "default",
+      "askAgent": "Use the default for evaluation; ask the owner before changing real shop content.",
+      "type": "text",
+      "default": "shop-order",
+      "effects": [
+        {
+          "sets": {
+            "records.database": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode",
+      "question": "Use example content or real shop content?",
+      "ask": "default",
+      "askAgent": "Use the default for evaluation; ask the owner before changing real shop content.",
+      "type": "choice",
+      "default": "demo",
+      "effects": [
+        {
+          "sets": {
+            "application.mode": "$answer"
+          }
+        }
+      ],
+      "options": [
+        "demo",
+        "live"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "application",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "application",
+        "port": "money"
+      }
+    }
+  ],
+  "tests": {
+    "defaultAnswers": {
+      "shopName": "Example Collection Shop",
+      "currency": "EUR",
+      "database": "shop-order",
+      "mode": "demo"
+    },
+    "answerSets": [
+      {
+        "id": "bakery",
+        "answers": {
+          "shopName": "Example Bakery",
+          "currency": "EUR",
+          "database": "shop-order",
+          "mode": "demo"
+        }
+      },
+      {
+        "id": "produce-stall",
+        "answers": {
+          "shopName": "Example Produce Stall",
+          "currency": "GBP",
+          "database": "shop-order",
+          "mode": "demo"
+        }
+      }
+    ]
+  },
+  "page": {
+    "description": "page/description.md",
+    "diagram": "page/diagram.svg",
+    "screenshots": []
+  },
+  "instructions": "INSTRUCTIONS.md"
+}

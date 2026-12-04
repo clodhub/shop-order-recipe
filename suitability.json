@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "jobs": [
+    "shop-ordering"
+  ],
+  "profiles": [
+    {
+      "id": "local",
+      "load": {},
+      "cost": "none",
+      "regions": [
+        "any"
+      ],
+      "compliance": [],
+      "notes": "Single local process; performance is unmeasured."
+    }
+  ],
+  "notes": "Untested evaluation. No paid account."
+}

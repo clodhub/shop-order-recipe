@@ -1,0 +1,6 @@
+{
+  "shopName": "Example Collection Shop",
+  "currency": "EUR",
+  "database": "shop-order",
+  "mode": "demo"
+}
