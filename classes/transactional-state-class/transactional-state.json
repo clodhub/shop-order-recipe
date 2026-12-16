@@ -1,0 +1,806 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/transactional-state",
+    "version": "1.0.0",
+    "description": "Organisation-scoped atomic state changes and durable request outcomes, with portable namespace snapshots"
+  },
+  "methods": [
+    {
+      "name": "createTransactionalState",
+      "description": "Create the capability with trusted local collaborators.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "options",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "description": "Local bindings: injected store and required collaborators; optional authority-controlled now function. State providers accept a data directory or injected connection pool."
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "description": "Local service binding exposing the documented operations, not a serialised object."
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.read",
+      "description": "Read an isolated copy in one organisation and namespace.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "namespace",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Portable"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.change",
+      "description": "Atomically update state and durably retain accepted results and definitive reducer refusals. Repeated equal input replays its outcome; changed input conflicts. Unavailable storage is retryable.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "namespace",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "name": "operation",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "name": "requestKey",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "name": "payload",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Portable"
+          }
+        },
+        {
+          "name": "reducer",
+          "required": true,
+          "schema": {
+            "description": "Synchronous local callback: current state to {state,result}. It must not perform external effects."
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Portable"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.exportNamespace",
+      "description": "Consistent state and request history; requires namespace:export.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "namespace",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.importNamespace",
+      "description": "Atomically restore an empty namespace; requires namespace:import.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "namespace",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "name": "document",
+          "required": true,
+          "schema": {
+            "type": "object"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "imported"
+          ],
+          "properties": {
+            "imported": {
+              "const": true
+            }
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.exportAll",
+      "description": "One newline-terminated snapshot record, bound to namespace and organisation, with a SHA-256 integrity digest.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "namespace",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.importAll",
+      "description": "Validate and restore a portable snapshot into an empty namespace.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "namespace",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "name": "snapshot",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "imported"
+          ],
+          "properties": {
+            "imported": {
+              "const": true
+            }
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityService.close",
+      "description": "Close this handle; an injected pool remains caller-owned.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "null"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        },
+        {
+          "code": 7,
+          "message": "unknown_outcome"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+      },
+      "Instant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+      },
+      "Money": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amountMinor",
+          "currency"
+        ],
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "Context": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organisationId",
+          "actorId",
+          "permissions"
+        ],
+        "description": "Trusted local binding supplied after authentication. Never accept this object from an unauthenticated request body.",
+        "properties": {
+          "organisationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "actorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Window": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "occurrenceId"
+            ],
+            "properties": {
+              "kind": {
+                "const": "occurrence"
+              },
+              "occurrenceId": {
+                "$ref": "#/components/schemas/Id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "startsAt",
+              "endsAt"
+            ],
+            "properties": {
+              "kind": {
+                "const": "interval"
+              },
+              "startsAt": {
+                "$ref": "#/components/schemas/Instant"
+              },
+              "endsAt": {
+                "$ref": "#/components/schemas/Instant"
+              }
+            }
+          }
+        ]
+      },
+      "Resource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "capacity",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "kind": {
+            "enum": [
+              "interval",
+              "occurrence"
+            ]
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "Allocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "resourceId",
+          "window",
+          "quantity",
+          "expiresAt",
+          "status",
+          "reference",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "resourceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "status": {
+            "enum": [
+              "held",
+              "confirmed",
+              "released"
+            ]
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "Line": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "title",
+          "quantity",
+          "unitPrice"
+        ],
+        "properties": {
+          "itemId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "Portable": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Portable"
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Portable"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "x-clodhub-modules": {
+    "server": "server/index.mjs"
+  },
+  "x-clodhub-permissions": {
+    "CapabilityService.read": [
+      "{namespace}:read"
+    ],
+    "CapabilityService.change": [
+      "{namespace}:write"
+    ],
+    "CapabilityService.exportNamespace": [
+      "{namespace}:export"
+    ],
+    "CapabilityService.importNamespace": [
+      "{namespace}:import"
+    ],
+    "CapabilityService.exportAll": [
+      "{namespace}:export"
+    ],
+    "CapabilityService.importAll": [
+      "{namespace}:import"
+    ]
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/catalogue-query",
+    "version": "1.0.0",
+    "description": "Scoped read-only product and timed-service offers, explicit currency-bearing prices and bounded pagination"
+  },
+  "methods": [
+    {
+      "name": "createCatalogueQuery",
+      "description": "Construct a query with an injected read-only source.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "options",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "object",
+                "description": "Local collaborator: readOffers(context, canonicalLanguage, {signal}) returns a promise of at most 10000 current offers in that organisation and language, at most eight mebibytes. No writes or external effects."
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "description": "Local object exposing asynchronous get and list methods."
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.get",
+      "description": "Requires catalogue:read. Read the current offer or raise not_found; no price or stock reservation is implied.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "input",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Get"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Offer"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.list",
+      "description": "Requires catalogue:read. Sort opaque identifiers by exact string order and return one page of the requested kind. Cursors bind organisation, actor, canonical language, kind, page size and current source content; changes conflict.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "context",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        {
+          "name": "input",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/List"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Page"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "invalid_input"
+        },
+        {
+          "code": 2,
+          "message": "unauthorised"
+        },
+        {
+          "code": 3,
+          "message": "forbidden"
+        },
+        {
+          "code": 4,
+          "message": "not_found"
+        },
+        {
+          "code": 5,
+          "message": "conflict"
+        },
+        {
+          "code": 6,
+          "message": "unavailable"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Context": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organisationId",
+          "actorId",
+          "permissions"
+        ],
+        "description": "Trusted local binding supplied after authentication. Never accept this object from an unauthenticated request body.",
+        "properties": {
+          "organisationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "actorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+      },
+      "Money": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amountMinor",
+          "currency"
+        ],
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "Price": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amountMinor",
+          "currency"
+        ],
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "kind": {
+            "const": "product"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Price"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "title",
+          "kind",
+          "unitPrice"
+        ],
+        "additionalProperties": false
+      },
+      "ServiceOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          }
+        },
+        "required": [
+          "id",
+          "durationMinutes",
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "kind": {
+            "const": "service"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ServiceOption"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "title",
+          "kind",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "Offer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Product"
+          },
+          {
+            "$ref": "#/components/schemas/Service"
+          }
+        ]
+      },
+      "Language": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "A language tag accepted and canonicalised by Intl.Locale; currency remains explicit."
+      },
+      "Get": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        },
+        "required": [
+          "id",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "List": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "product",
+              "service"
+            ]
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "kind",
+          "language",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-clodhub-modules": {
+    "server": "server/index.mjs"
+  }
+}

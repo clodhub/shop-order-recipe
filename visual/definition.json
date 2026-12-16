@@ -1,0 +1,45 @@
+{
+  "id": "com.clodhub.shop-order",
+  "name": "Shop Ordering",
+  "kind": "application",
+  "revision": "0.2.0",
+  "status": "example",
+  "ports": [
+    {
+      "id": "transactional-state",
+      "name": "transactional-state",
+      "direction": "in",
+      "type": "com.clodhub/transactional-state",
+      "required": true
+    },
+    {
+      "id": "capacity-reservations",
+      "name": "capacity-reservations",
+      "direction": "in",
+      "type": "com.clodhub/capacity-reservations",
+      "required": true
+    },
+    {
+      "id": "orders",
+      "name": "orders",
+      "direction": "in",
+      "type": "com.clodhub/orders",
+      "required": true
+    },
+    {
+      "id": "money",
+      "name": "money",
+      "direction": "in",
+      "type": "com.clodhub/money",
+      "required": true
+    },
+    {
+      "id": "catalogue-query",
+      "name": "catalogue-query",
+      "direction": "in",
+      "type": "com.clodhub/catalogue-query",
+      "required": true
+    }
+  ],
+  "settings": []
+}

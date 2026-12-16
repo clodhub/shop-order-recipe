@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "com.clodhub/shared-values",
+  "x-version": "1.0.0",
+  "x-clodhub-modules": {"server": "server/index.mjs"},
+  "$defs": {
+    "Id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "Instant": {"type": "string", "format": "date-time", "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"},
+    "Money": {
+      "type": "object", "additionalProperties": false, "required": ["amountMinor", "currency"],
+      "properties": {
+        "amountMinor": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+      }
+    },
+    "Context": {
+      "type": "object", "additionalProperties": false, "required": ["organisationId", "actorId", "permissions"],
+      "description": "Trusted local binding supplied after authentication. Never accept this object from an unauthenticated request body.",
+      "properties": {
+        "organisationId": {"type": "string", "minLength": 1, "maxLength": 100},
+        "actorId": {"type": "string", "minLength": 1, "maxLength": 100},
+        "permissions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "Window": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "occurrenceId"],
+          "properties": {"kind": {"const": "occurrence"}, "occurrenceId": {"$ref": "#/$defs/Id"}}
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "startsAt", "endsAt"],
+          "properties": {
+            "kind": {"const": "interval"},
+            "startsAt": {"$ref": "#/$defs/Instant"}, "endsAt": {"$ref": "#/$defs/Instant"}
+          }
+        }
+      ]
+    },
+    "Resource": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "capacity", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"}, "kind": {"enum": ["interval", "occurrence"]},
+        "capacity": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      }
+    },
+    "Allocation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "resourceId", "window", "quantity", "expiresAt", "status", "reference", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"}, "resourceId": {"$ref": "#/$defs/Id"}, "window": {"$ref": "#/$defs/Window"},
+        "quantity": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "expiresAt": {"$ref": "#/$defs/Instant"}, "status": {"enum": ["held", "confirmed", "released"]},
+        "reference": {"$ref": "#/$defs/Id"}, "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      }
+    },
+    "Line": {
+      "type": "object", "additionalProperties": false, "required": ["itemId", "title", "quantity", "unitPrice"],
+      "properties": {
+        "itemId": {"$ref": "#/$defs/Id"}, "title": {"$ref": "#/$defs/Id"},
+        "quantity": {"type": "integer", "minimum": 1, "maximum": 1000000}, "unitPrice": {"$ref": "#/$defs/Money"}
+      }
+    }
+  }
+}
